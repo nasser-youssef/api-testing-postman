@@ -1,5 +1,7 @@
 # API testing with Postman
 
+![Postman](https://img.shields.io/badge/Postman-0D1117?style=flat-square&logo=postman&logoColor=00E5FF) ![newman](https://img.shields.io/badge/newman-0D1117?style=flat-square) ![REST](https://img.shields.io/badge/REST_API-0D1117?style=flat-square) ![assertions](https://img.shields.io/badge/assertions-29-0D1117?style=flat-square) ![failures](https://img.shields.io/badge/failures-0-0D1117?style=flat-square)
+
 A Postman collection with real assertions against [JSONPlaceholder](https://jsonplaceholder.typicode.com), run by newman in GitHub Actions. Twelve requests, 29 assertions, all passing.
 
 ## What it covers
