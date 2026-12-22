@@ -1,0 +1,145 @@
+{
+  "info": {
+    "name": "JSONPlaceholder API tests",
+    "description": "Contract and failure-case tests against the public JSONPlaceholder API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Posts",
+      "item": [
+        {
+          "name": "List posts returns the full collection",
+          "request": { "method": "GET", "url": "{{baseUrl}}/posts" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('status is 200', () => pm.response.to.have.status(200));",
+            "const body = pm.response.json();",
+            "pm.test('returns 100 posts', () => pm.expect(body).to.be.an('array').with.lengthOf(100));",
+            "pm.test('every post has the required fields', () => { body.forEach(p => { pm.expect(p).to.have.all.keys('userId','id','title','body'); }); });"
+          ] } }]
+        },
+        {
+          "name": "Single post matches its id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/posts/1" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('status is 200', () => pm.response.to.have.status(200));",
+            "const body = pm.response.json();",
+            "pm.test('id is 1', () => pm.expect(body.id).to.eql(1));",
+            "pm.test('belongs to a user', () => pm.expect(body.userId).to.be.a('number'));",
+            "pm.test('responds in under 2 seconds', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+          ] } }]
+        },
+        {
+          "name": "Missing post returns 404",
+          "request": { "method": "GET", "url": "{{baseUrl}}/posts/999999" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('status is 404', () => pm.response.to.have.status(404));",
+            "pm.test('body is empty', () => pm.expect(pm.response.text().trim()).to.eql('{}'));"
+          ] } }]
+        },
+        {
+          "name": "Create a post returns the created resource",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"title\":\"QA suite\",\"body\":\"created by the collection\",\"userId\":1}" },
+            "url": "{{baseUrl}}/posts"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('status is 201', () => pm.response.to.have.status(201));",
+            "const body = pm.response.json();",
+            "pm.test('echoes the title sent', () => pm.expect(body.title).to.eql('QA suite'));",
+            "pm.test('assigns an id', () => pm.expect(body.id).to.be.a('number'));"
+          ] } }]
+        },
+        {
+          "name": "Create without a body still returns a resource",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/posts"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('status is 201', () => pm.response.to.have.status(201));",
+            "pm.test('id is still assigned', () => pm.expect(pm.response.json().id).to.be.a('number'));",
+            "pm.test('documents that the API does not validate required fields', () => pm.expect(pm.response.json().title).to.be.undefined);"
+          ] } }]
+        },
+        {
+          "name": "Update a post echoes the new values",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"id\":1,\"title\":\"updated\",\"body\":\"updated body\",\"userId\":1}" },
+            "url": "{{baseUrl}}/posts/1"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('status is 200', () => pm.response.to.have.status(200));",
+            "pm.test('returns the new title', () => pm.expect(pm.response.json().title).to.eql('updated'));"
+          ] } }]
+        },
+        {
+          "name": "Delete a post returns success",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/posts/1" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('status is 200', () => pm.response.to.have.status(200));"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List users returns ten records",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('status is 200', () => pm.response.to.have.status(200));",
+            "pm.test('returns 10 users', () => pm.expect(pm.response.json()).to.have.lengthOf(10));"
+          ] } }]
+        },
+        {
+          "name": "User record has contact details",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users/1" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('status is 200', () => pm.response.to.have.status(200));",
+            "const body = pm.response.json();",
+            "pm.test('email looks like an address', () => pm.expect(body.email).to.match(/^[^@]+@[^@]+\\.[^@]+$/));",
+            "pm.test('address and company are present', () => { pm.expect(body.address).to.be.an('object'); pm.expect(body.company).to.be.an('object'); });"
+          ] } }]
+        },
+        {
+          "name": "Missing user returns 404",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users/999999" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('status is 404', () => pm.response.to.have.status(404));"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "Comments can be filtered by post",
+          "request": { "method": "GET", "url": "{{baseUrl}}/comments?postId=1" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('status is 200', () => pm.response.to.have.status(200));",
+            "const body = pm.response.json();",
+            "pm.test('returns comments', () => pm.expect(body.length).to.be.above(0));",
+            "pm.test('every comment belongs to post 1', () => { body.forEach(c => pm.expect(c.postId).to.eql(1)); });"
+          ] } }]
+        },
+        {
+          "name": "Unknown query parameter is ignored",
+          "request": { "method": "GET", "url": "{{baseUrl}}/posts?notAField=1" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('status is 200', () => pm.response.to.have.status(200));",
+            "pm.test('returns the unfiltered collection', () => pm.expect(pm.response.json()).to.have.lengthOf(100));"
+          ] } }]
+        }
+      ]
+    }
+  ]
+}
